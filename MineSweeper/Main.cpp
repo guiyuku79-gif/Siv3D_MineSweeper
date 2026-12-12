@@ -2,9 +2,30 @@
 
 void Main()
 {
+	constexpr int32 Columns = 9;
+	constexpr int32 Rows = 9;
+	constexpr int32 CellSize = 40;
+	constexpr int32 CellGap = 2;
+	constexpr Point BoardOrigin{ 24,24 };
+
+	Window::Resize(408, 408);
+	Scene::SetBackground(ColorF{ 0.12,0.15,0.20 });
+
 	while (System::Update())
 	{
+		for (int32 row = 0; row < Rows; ++row) {
+			for (int32 column = 0; column < Columns; ++column) {
+				const int32 x = BoardOrigin.x + column * CellSize;
+				const int32 y = BoardOrigin.y + row * CellSize;
+				const Rect cell{ x,y,CellSize - CellGap,CellSize - CellGap };
 
+				const ColorF color = cell.mouseOver()
+					? ColorF{0.42,0.68,0.88}
+					: ColorF{ 0.25,0.33,0.43 };
+
+					cell.draw(color);
+			}
+		}
 	}
 }
 
