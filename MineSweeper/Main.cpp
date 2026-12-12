@@ -1,4 +1,5 @@
 ﻿# include <Siv3D.hpp> // Siv3D v0.6.16
+#include <queue>
 
 enum class CellState {
 	Covered,
@@ -79,6 +80,64 @@ void PlaceMines(Board& board, const Point firstCell) {
 	}
 }
 
+void RevealCell(Board& board, const Point start)
+{
+	Cell& first = board[start.y][start.x];
+
+	if (first.state != CellState::Covered)
+	{
+		return;
+	}
+
+	first.state = CellState::Open;
+
+	if (first.hasMine || first.adjacentMines > 0)
+	{
+		return;
+	}
+
+	std::queue<Point> pending;
+	pending.push(start);
+
+	while (!pending.empty())
+	{
+		const Point current = pending.front();
+		pending.pop();
+
+		for (int32 dy = -1; dy <= 1; ++dy)
+		{
+			for (int32 dx = -1; dx <= 1; ++dx)
+			{
+				if (dx == 0 && dy == 0)
+				{
+					continue;
+				}
+
+				const int32 x = current.x + dx;
+				const int32 y = current.y + dy;
+
+				if (x < 0 || x >= Columns || y < 0 || y >= Rows)
+				{
+					continue;
+				}
+
+				Cell& neighbor = board[y][x];
+
+				if (neighbor.state != CellState::Covered || neighbor.hasMine)
+				{
+					continue;
+				}
+
+				neighbor.state = CellState::Open;
+
+				if (neighbor.adjacentMines == 0)
+				{
+					pending.push(Point{ x, y });
+				}
+			}
+		}
+	}
+}
 void Main()
 {
 
@@ -116,7 +175,7 @@ void Main()
 						minesPlaced = true;
 					}
 
-					state = CellState::Open;
+					RevealCell(board, Point{ column,row });
 				}
 				else if (hovered && MouseR.down() && state != CellState::Open) {
 					state = (state == CellState::Flagged)
